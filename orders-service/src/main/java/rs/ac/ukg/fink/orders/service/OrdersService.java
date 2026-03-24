@@ -12,8 +12,10 @@ import rs.ac.ukg.fink.orders.model.*;
 import rs.ac.ukg.fink.orders.repository.InvoiceRepository;
 import rs.ac.ukg.fink.orders.repository.OrderRepository;
 import rs.ac.ukg.fink.orders.repository.ShipmentRequestRepository;
+import rs.ac.ukg.fink.orders.repository.ProductPricingRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +27,7 @@ public class OrdersService {
     private final OrderRepository orderRepository;
     private final ShipmentRequestRepository shipmentRequestRepository;
     private final InvoiceRepository invoiceRepository;
+    private final ProductPricingRepository productPricingRepository;
     private final RabbitTemplate rabbitTemplate;
 
     public List<OrderResponse> getAllOrders() {
@@ -56,12 +59,25 @@ public class OrdersService {
 
         if (request.getItems() != null) {
             for (OrderItemRequestDTO itemRequest : request.getItems()) {
+                ProductPricing pricing = productPricingRepository.findById(itemRequest.getItemCode())
+                    .orElseThrow(() -> new RuntimeException(
+                        "Pricing not found for item: " + itemRequest.getItemCode()
+                    ));
+                
+                if(!itemRequest.getUnitOfMeasure().equals(pricing.getUnitOfMeasure())) {
+                	throw new RuntimeException("Unit of measure do not match.");
+                }
+                
+                /*if(itemRequest.getSellingPrice()<pricing.getSellingPrice()) {
+                	throw new RuntimeException("Offered price is lower than selling price.");
+                }*/
+                
                 OrderItem item = OrderItem.builder()
                     .itemCode(itemRequest.getItemCode())
-                    .itemName(itemRequest.getItemName())
+                    .itemName(pricing.getItemName())  
                     .requestedQuantity(itemRequest.getRequestedQuantity())
-                    .unitOfMeasure(itemRequest.getUnitOfMeasure())
-                    .sellingPrice(itemRequest.getSellingPrice())
+                    .unitOfMeasure(pricing.getUnitOfMeasure())  
+                    .sellingPrice(pricing.getSellingPrice())  
                     .build();
                 order.addItem(item);
             }
@@ -106,6 +122,7 @@ public class OrdersService {
             .status(ShipmentRequestStatus.CREATED)
             .items(items)
             .build();
+        
 
         shipmentRequest = shipmentRequestRepository.save(shipmentRequest);
 
@@ -164,7 +181,11 @@ public class OrdersService {
             .orElse(null);
         
         if (shipmentRequest == null) {
-            return;
+        	throw new RuntimeException("ShipmentRequest not found: " + event.getShipmentRequestId());
+        }
+        
+        if (shipmentRequest.getStatus() != ShipmentRequestStatus.PAYMENT_PENDING) {
+            throw new RuntimeException("Invalid status for payment: " + shipmentRequest.getStatus());
         }
         
         shipmentRequest.setStatus(ShipmentRequestStatus.PAYMENT_CONFIRMED);
@@ -260,6 +281,22 @@ public class OrdersService {
     }
     
     public void handleItemCreated(ItemCreatedEvent event) {
+    	System.out.println(">>> [OrdersService] New item created: " + event.getItemCode());
+        if (productPricingRepository.existsById(event.getItemCode())) {
+            System.out.println(">>> [OrdersService] Pricing already exists for: " + event.getItemCode());
+            return;
+        }
+        ProductPricing pricing = ProductPricing.builder()
+            .itemCode(event.getItemCode())
+            .itemName(event.getName())
+            .unitOfMeasure(event.getUnitOfMeasure())
+            .purchasePrice(event.getPurchasePrice())  
+            .marginPercentage(15) 
+            .build();
+        
+        pricing.calculateSellingPrice();
+
+        productPricingRepository.save(pricing);
     	System.out.println("New item is created.");
     	System.out.println("Code: "+event.getItemCode());
     	System.out.println("Name: "+event.getName());
@@ -271,6 +308,7 @@ public class OrdersService {
     	System.out.println("New amount: "+event.getQuantity());
     }
 
+    
     @Scheduled(cron = "0 0 8 * * *")
     @Transactional
     public void checkExpiredPayments() {

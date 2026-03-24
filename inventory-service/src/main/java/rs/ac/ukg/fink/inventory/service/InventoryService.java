@@ -11,12 +11,16 @@ import rs.ac.ukg.fink.inventory.dto.ReceptionRequestDTO;
 import rs.ac.ukg.fink.inventory.event.*;
 import rs.ac.ukg.fink.inventory.model.Item;
 import rs.ac.ukg.fink.inventory.model.InventoryState;
+import rs.ac.ukg.fink.inventory.model.DispatchNote;
+import rs.ac.ukg.fink.inventory.model.DispatchNoteItem;
 import rs.ac.ukg.fink.inventory.repository.InventoryStateRepository;
 import rs.ac.ukg.fink.inventory.repository.ItemRepository;
+import rs.ac.ukg.fink.inventory.repository.DispatchNoteRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +28,7 @@ public class InventoryService {
 
     private final ItemRepository itemRepository;
     private final InventoryStateRepository inventoryStateRepository;
+    private final DispatchNoteRepository dispatchNoteRepository;
     private final RabbitTemplate rabbitTemplate;
 
     public List<Item> getAllItems() {
@@ -132,19 +137,6 @@ public class InventoryService {
                 break;
             }
 
-            Item item = states.get(0).getItem();
-            Integer purchasePrice = item.getPurchasePrice();
-            Integer offeredPrice = stockItem.getOfferedPrice();
-            
-            if (purchasePrice != null && offeredPrice != null) {
-                if (offeredPrice < purchasePrice) {
-                    allReserved = false;
-                    failedItemCode = stockItem.getItemCode();
-                    failureReason = "Offered price (" + offeredPrice + ") is less than purchase price (" + purchasePrice + ")";
-                    break;
-                }
-            }
-
             Integer remainingToReserve = stockItem.getQuantity();
             List<InventoryState> statesToReserveFrom = new ArrayList<>();
             List<Integer> reservedQuantities = new ArrayList<>(); 
@@ -229,17 +221,32 @@ public class InventoryService {
             
             Integer remainingToDeduct = soldItem.getQuantity();
             
+            DispatchNote dispatchNote = DispatchNote.builder()
+                    .dispatchNoteId("DN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+                    .shipmentRequestId(event.getShipmentRequestId())
+                    .dispatchDate(LocalDate.now())
+                    .items(new ArrayList<>())
+                    .build();
+            
             for (InventoryState state : states) {
                 if (remainingToDeduct <= 0) break;
-                
+		
                 Integer reserved = state.getReservedQuantity();
                 if (reserved > 0) {
                     Integer toDeduct = Math.min(reserved, remainingToDeduct);
                     state.deductStock(toDeduct);
                     inventoryStateRepository.save(state);
                     remainingToDeduct -= toDeduct;
+                    DispatchNoteItem noteItem=DispatchNoteItem.builder()
+                    		.itemCode(state.getItem().getItemCode())
+                    		.itemName(state.getItem().getName())
+                    		.quantity(toDeduct)
+                    		.unitOfMeasure(state.getItem().getUnitOfMeasure())
+                    		.build();
+                    dispatchNote.addItem(noteItem);
                 }
             }
+            dispatchNoteRepository.save(dispatchNote);
         }
     }
 }

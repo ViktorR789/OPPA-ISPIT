@@ -3,6 +3,7 @@ package rs.ac.ukg.fink.orders.dto;
 import lombok.*;
 import rs.ac.ukg.fink.orders.model.ShipmentRequestStatus;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data

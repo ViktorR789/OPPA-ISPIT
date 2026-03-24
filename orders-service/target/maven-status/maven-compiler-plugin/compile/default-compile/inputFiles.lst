@@ -7,6 +7,7 @@ C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\a
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\dto\ShipmentRequestDTO.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\event\PaymentConfirmedEvent.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\repository\OrderRepository.java
+C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\repository\ProductPricingRepository.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\model\Invoice.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\service\OrdersService.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\model\ShipmentRequestStatus.java
@@ -20,6 +21,7 @@ C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\a
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\OrdersApplication.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\dto\PaymentRequest.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\model\InvoiceItem.java
+C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\model\ProductPricing.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\model\Order.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\dto\OrderResponse.java
 C:\Users\pcpc\eclipse-workspace\wms-scm-system\orders-service\src\main\java\rs\ac\ukg\fink\orders\event\StockReservationFailedEvent.java

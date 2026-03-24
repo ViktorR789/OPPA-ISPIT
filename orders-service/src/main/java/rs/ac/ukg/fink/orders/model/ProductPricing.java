@@ -36,9 +36,7 @@ public class ProductPricing {
 
     public void calculateSellingPrice() {
         if (this.purchasePrice != null) {
-            this.sellingPrice = (int) Math.round(
-                this.purchasePrice * (1 + this.marginPercentage / 100.0)
-            );
+            this.sellingPrice = (int) Math.round(this.purchasePrice*(1+this.marginPercentage/100.0));
             this.lastUpdated = System.currentTimeMillis();
         }
     }

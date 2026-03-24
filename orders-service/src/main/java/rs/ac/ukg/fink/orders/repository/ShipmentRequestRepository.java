@@ -8,6 +8,7 @@ import rs.ac.ukg.fink.orders.model.ShipmentRequest;
 import rs.ac.ukg.fink.orders.model.ShipmentRequestStatus;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,7 @@ public interface ShipmentRequestRepository extends JpaRepository<ShipmentRequest
 
     @Query("SELECT sr FROM ShipmentRequest sr WHERE sr.status = :status AND sr.paymentDeadline < :today")
     List<ShipmentRequest> findExpiredByStatus(@Param("status") ShipmentRequestStatus status, @Param("today") LocalDate today);
+    
 
     boolean existsByOrderId(Long orderId);
 }
